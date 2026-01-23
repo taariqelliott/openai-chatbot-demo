@@ -1,5 +1,6 @@
 import {
   Bot,
+  Brain,
   Copy,
   Loader2,
   MessageSquare,
@@ -21,6 +22,9 @@ export default function ChatPage() {
   const [messageInput, setMessageInput] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(true);
+  const [copiedText, setCopiedText] = useState("");
+  const [isCopiedModalActive, setIsCopiedModalActive] = useState(false);
+
   const { chatMessages, sendMessage, apiError, isLoading, clearChatHistory } =
     useOpenAIService();
   const messagesContainerEndRef = useRef<HTMLDivElement>(null);
@@ -89,7 +93,7 @@ export default function ChatPage() {
           className={`flex h-14 items-center justify-between border-b ${theme.panelBorder} px-4`}
         >
           <h2
-            className={`text-sm font-medium ${theme.headerText} ${
+            className={`text-sm font-medium font-geist ${theme.headerText} ${
               !isSidebarOpen
                 ? "opacity-0 transition-all duration-100 scale-0"
                 : "transition-all duration-300 opacity-100"
@@ -188,8 +192,12 @@ export default function ChatPage() {
               <h1
                 className={`text-base md:text-lg font-semibold ${theme.headerText}`}
               >
-                <span className="hidden sm:inline">OpenAI Chatbot Demo</span>
-                <span className="sm:hidden">Chatbot</span>
+                <span className="hidden sm:inline font-medium font-geist">
+                  OpenAI Chatbot Demo
+                </span>
+                <span className="sm:hidden font-medium font-geist">
+                  Chatbot
+                </span>
               </h1>
             </div>
           </div>
@@ -264,6 +272,17 @@ export default function ChatPage() {
                     }`}
                   >
                     <div className="whitespace-pre-wrap text-xs md:text-sm leading-relaxed font-brawl">
+                      {message.role === "assistant" &&
+                        message.text.length === 0 &&
+                        isLoading && (
+                          <span className="inline-flex items-center gap-2">
+                            <Brain
+                              className="h-4 w-4 md:h-5 md:w-5 animate-pulse text-cyan-500"
+                              aria-hidden="true"
+                            />
+                            <span className={theme.subText}>Thinking...</span>
+                          </span>
+                        )}
                       <Markdown>{message.text}</Markdown>
                     </div>
                     <div className="flex items-center justify-between">
@@ -285,6 +304,11 @@ export default function ChatPage() {
                         }`}
                         onClick={() => {
                           navigator.clipboard.writeText(message.text);
+                          setCopiedText(message.text);
+                          setIsCopiedModalActive(true);
+                          setTimeout(() => {
+                            setIsCopiedModalActive((prev) => !prev);
+                          }, 1000);
                         }}
                       >
                         <Copy size={15} />
@@ -303,28 +327,6 @@ export default function ChatPage() {
               ))
             )}
 
-            {isLoading && (
-              <div className="flex gap-2 md:gap-3" aria-live="polite">
-                <div
-                  className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-fuchsia-500 to-cyan-500 shadow-sm"
-                  aria-hidden="true"
-                >
-                  <Bot className="h-3.5 w-3.5 md:h-4 md:w-4 text-white" />
-                </div>
-                <div
-                  className={`flex items-center gap-2 rounded-2xl px-3 py-2 md:px-4 md:py-3 border-slate-300 border ${theme.cardBg} ${theme.panelBorder}`}
-                >
-                  <Loader2
-                    className="h-3.5 w-3.5 md:h-4 md:w-4 animate-spin text-cyan-500"
-                    aria-hidden="true"
-                  />
-                  <span className={`text-xs md:text-sm ${theme.subText}`}>
-                    Thinking...
-                  </span>
-                </div>
-              </div>
-            )}
-
             <div ref={messagesContainerEndRef} />
           </div>
         </main>
@@ -338,6 +340,16 @@ export default function ChatPage() {
             <div className="mx-auto max-w-2xl">
               <p className="text-xs md:text-sm text-red-300">{apiError}</p>
             </div>
+          </div>
+        )}
+
+        {isCopiedModalActive && (
+          <div
+            className={`fixed right-4 bottom-32 z-50 rounded-full border px-3 py-1.5 text-xs md:text-sm shadow-lg ${theme.modal}`}
+            role="status"
+            aria-live="polite"
+          >
+            Copied!
           </div>
         )}
 

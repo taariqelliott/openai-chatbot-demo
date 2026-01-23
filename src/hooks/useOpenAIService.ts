@@ -37,14 +37,12 @@ export default function useOpenAIService() {
     };
     setChatMessages((prev) => [...prev, userMessage]);
 
-    // Prepare messages for API
-    const openAIMessages: OpenAIMessage[] = chatMessages.map((m) => ({
-      role: m.role,
-      content: m.text,
+    const openAIMessages: OpenAIMessage[] = chatMessages.map((message) => ({
+      role: message.role,
+      content: message.text,
     }));
     openAIMessages.push({ role: "user", content: userMessageText });
 
-    // Create an empty assistant message we'll fill as chunks arrive
     const assistantId = crypto.randomUUID();
     setChatMessages((prev) => [
       ...prev,
@@ -68,7 +66,7 @@ export default function useOpenAIService() {
           body: JSON.stringify({
             model: "gpt-4o-mini",
             messages: openAIMessages,
-            stream: true, // <-- key change
+            stream: true,
           }),
         }
       );
@@ -76,6 +74,8 @@ export default function useOpenAIService() {
       if (!apiResponse.ok || !apiResponse.body) {
         throw new Error(`API request failed with status ${apiResponse.status}`);
       }
+
+      setIsLoading(false);
 
       const reader = apiResponse.body.getReader();
       const decoder = new TextDecoder();
@@ -88,7 +88,6 @@ export default function useOpenAIService() {
           stream: true,
         });
 
-        // SSE lines look like: "data: {...}\n\n"
         const lines = chunk.split("\n").filter(Boolean);
         for (const line of lines) {
           if (!line.startsWith("data: ")) continue;
@@ -103,7 +102,6 @@ export default function useOpenAIService() {
           const delta = json.choices?.[0]?.delta?.content ?? "";
           if (!delta) continue;
 
-          // Append streamed text to the last assistant message
           setChatMessages((prev) =>
             prev.map((msg) =>
               msg.id === assistantId ? { ...msg, text: msg.text + delta } : msg
