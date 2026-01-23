@@ -1,6 +1,6 @@
 export const themes = {
   dark: {
-    appBg: "bg-linear-to-br from-zinc-950 via-zinc-900 to-purple-950",
+    appBg: "bg-linear-to-br from-zinc-900 via-[#19191c] to-zinc-900",
     panelBg: "bg-linear-to-b from-zinc-900 to-zinc-800",
     panelBorder: "border-zinc-700",
     headerBg: "bg-linear-to-r from-zinc-900 via-zinc-800 to-zinc-900",
@@ -9,17 +9,17 @@ export const themes = {
     hoverBg: "hover:bg-zinc-700",
     buttonText: "text-zinc-400 hover:text-zinc-200",
     cardBg: "bg-zinc-800",
-    inputBg: "bg-zinc-700",
+    inputBg:
+      "bg-zinc-700 shadow shadow-md shadow-zinc-900 border border-zinc-800",
     inputText: "text-zinc-100 placeholder-zinc-500",
     assistantBubble:
-      "bg-linear-to-br from-zinc-800 to-zinc-900 text-zinc-100 border border-transparent",
+      "bg-linear-to-br from-zinc-800 to-zinc-900 text-zinc-100 border border-zinc-800 shadow-md shadow-zinc-900",
     userBubble:
-      "bg-linear-to-br from-cyan-400 to-cyan-500 text-zinc-900 border border-transparent",
+      "bg-linear-to-br from-[#2f78c4] to-[#2f78c4] text-zinc-50 border border-[#2969ad] shadow-md shadow-zinc-900",
     assistantTime: "text-zinc-500",
-    userTime: "text-zinc-700",
-    overlay: "bg-black/50",
-    modal:
-      "border-fuchsia-400/40 bg-linear-to-r from-fuchsia-500/20 to-cyan-500/20 text-fuchsia-200",
+    userTime: "text-zinc-50",
+    overlay: "bg-black",
+    modal: "border-[#2f78c4] bg-[#2f78c4] text-white shadow-lg shadow-black/30",
   },
   light: {
     appBg: "bg-linear-to-br from-slate-50 via-slate-100 to-slate-200",
@@ -32,16 +32,16 @@ export const themes = {
     buttonText: "text-slate-500 hover:text-slate-700",
     cardBg: "bg-white",
     inputBg:
-      "bg-slate-100 border border-slate-200 shadow-md shadow-slate-200/50",
+      "bg-slate-100 shadow shadow-md shadow-slate-200 border border-slate-200",
     inputText: "text-slate-900 placeholder-slate-400",
     assistantBubble:
-      "bg-linear-to-br from-white to-slate-100 text-slate-900 border-slate-300 border shadow-md shadow-slate-200/50",
+      "bg-linear-to-br from-white to-slate-100 text-slate-900 border-slate-300 border shadow-md shadow-slate-200",
     userBubble:
-      "bg-linear-to-br from-cyan-400 to-cyan-500 text-slate-900 border border-transparent shadow-md shadow-slate-200/50",
+      "bg-linear-to-br from-[#2f78c4] to-[#2f78c4] text-slate-50 border border-[#2969ad] shadow-md shadow-slate-200",
     assistantTime: "text-slate-500",
-    userTime: "text-slate-700",
-    overlay: "bg-black/30",
+    userTime: "text-slate-50",
+    overlay: "bg-black",
     modal:
-      "border-fuchsia-500/40 bg-linear-to-r from-fuchsia-400/30 to-cyan-400/20 text-fuchsia-900",
+      "border-[#000048] bg-[#000048] text-white shadow-lg shadow-slate-300",
   },
 };
