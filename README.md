@@ -83,7 +83,7 @@ Type your message in the input box and hit Enter or click send. Your chat histor
 
 ## Project Structure
 
-```
+```text
 openai-chatbot-demo/
 ├── src/
 │   ├── App.tsx                    # Main chat UI
