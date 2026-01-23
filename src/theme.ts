@@ -28,7 +28,7 @@ export const themes = {
     headerBg: "bg-linear-to-r from-white via-slate-50 to-white",
     headerText: "text-slate-900",
     subText: "text-slate-500",
-    hoverBg: "hover:bg-slate-100",
+    hoverBg: "hover:bg-slate-200",
     buttonText: "text-slate-500 hover:text-slate-700",
     cardBg: "bg-white",
     inputBg:

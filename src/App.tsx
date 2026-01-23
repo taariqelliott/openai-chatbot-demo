@@ -122,15 +122,21 @@ export default function ChatPage() {
               {userMessageHistory.map((userMessage) => (
                 <li key={userMessage.id}>
                   <div
-                    className={`w-full flex items-start gap-2 rounded-lg px-3 py-2 text-sm transition-colors text-left ${theme.headerText} ${theme.hoverBg}`}
+                    onClick={() => {
+                      navigator.clipboard.writeText(userMessage.text);
+                      setCopiedText(userMessage.text);
+                      setIsCopiedModalActive(true);
+                      setTimeout(() => {
+                        setIsCopiedModalActive((prev) => !prev);
+                      }, 1000);
+                    }}
+                    className={`w-full cursor-copy active:opacity-95 active:scale-95  flex items-start gap-2 duration-75 rounded-lg px-3 py-2 text-sm transition-all text-left ${theme.headerText} ${theme.hoverBg}`}
                   >
                     <MessageSquare
                       className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400"
                       aria-hidden="true"
                     />
-                    <span className="line-clamp-2 cursor-default">
-                      {userMessage.text}
-                    </span>
+                    <span className="line-clamp-2">{userMessage.text}</span>
                   </div>
                 </li>
               ))}
@@ -193,10 +199,10 @@ export default function ChatPage() {
                 className={`text-base md:text-lg font-semibold ${theme.headerText}`}
               >
                 <span className="hidden sm:inline font-medium font-geist">
-                  OpenAI Chatbot Demo
+                  CognizantGPT
                 </span>
                 <span className="sm:hidden font-medium font-geist">
-                  Chatbot
+                  CognizantGPT
                 </span>
               </h1>
             </div>
@@ -224,7 +230,7 @@ export default function ChatPage() {
           }`}
         >
           <div
-            className={`mx-auto w-full max-w-2xl ${
+            className={`mx-auto w-full max-w-3xl ${
               chatMessages.length === 0
                 ? "flex flex-col items-center justify-center"
                 : "space-y-3 md:space-y-4"
