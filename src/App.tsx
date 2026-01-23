@@ -21,7 +21,7 @@ import { themes } from "./theme";
 export default function ChatPage() {
   const [messageInput, setMessageInput] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const [isDarkMode, setIsDarkMode] = useState(false);
   const [isCopiedModalActive, setIsCopiedModalActive] = useState(false);
 
   const { chatMessages, sendMessage, apiError, isLoading, clearChatHistory } =
