@@ -98,7 +98,7 @@ export default function ChatPage() {
                 : "transition-all duration-300 opacity-100"
             }`}
           >
-            Prompt History
+            Your History
           </h2>
           <button
             type="button"
@@ -134,7 +134,9 @@ export default function ChatPage() {
                       className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400"
                       aria-hidden="true"
                     />
-                    <span className="line-clamp-2">{userMessage.text}</span>
+                    <span className="line-clamp-2 font-brawl">
+                      {userMessage.text}
+                    </span>
                   </div>
                 </li>
               ))}
