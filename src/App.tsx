@@ -360,8 +360,7 @@ export default function ChatPage() {
                   onKeyDown={handleInputKeyDown}
                   placeholder="How can I help you today?"
                   rows={1}
-                  className={`flex-1 resize-none bg-transparent px-2 py-2 text-xs md:text-sm outline-none ${theme.inputText}`}
-                  style={{ maxHeight: "120px" }}
+                  className={`flex-1 resize-none bg-transparent px-2 py-2 text-sm md:text-base lg:text-base outline-none max-h-[120px] ${theme.inputText}`}
                 />
                 <button
                   type="button"

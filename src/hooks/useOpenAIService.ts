@@ -29,38 +29,36 @@ export default function useOpenAIService() {
 
     const currentTimestamp = createFormattedTimestamp();
 
-    setUserPromptHistory((previousHistory) => [
-      ...previousHistory,
-      {
-        prompt: userMessageText,
-        timestamp: currentTimestamp,
-      },
-    ]);
-
     const userMessage: ChatMessage = {
       text: userMessageText,
       role: "user",
       timestamp: currentTimestamp,
       id: crypto.randomUUID(),
     };
+    setChatMessages((prev) => [...prev, userMessage]);
 
-    setChatMessages((previousMessages) => [...previousMessages, userMessage]);
+    // Prepare messages for API
+    const openAIMessages: OpenAIMessage[] = chatMessages.map((m) => ({
+      role: m.role,
+      content: m.text,
+    }));
+    openAIMessages.push({ role: "user", content: userMessageText });
+
+    // Create an empty assistant message we'll fill as chunks arrive
+    const assistantId = crypto.randomUUID();
+    setChatMessages((prev) => [
+      ...prev,
+      {
+        id: assistantId,
+        role: "assistant",
+        text: "",
+        timestamp: currentTimestamp,
+      },
+    ]);
 
     try {
-      const openAIMessages: OpenAIMessage[] = chatMessages.map(
-        (chatMessage) => ({
-          role: chatMessage.role,
-          content: chatMessage.text,
-        })
-      );
-
-      openAIMessages.push({
-        role: "user",
-        content: userMessageText,
-      });
-
       const apiResponse = await fetch(
-        `${import.meta.env.VITE_OPENAI_CHAT_COMPLETION_ENDPOINT}`,
+        import.meta.env.VITE_OPENAI_CHAT_COMPLETION_ENDPOINT,
         {
           method: "POST",
           headers: {
@@ -70,35 +68,53 @@ export default function useOpenAIService() {
           body: JSON.stringify({
             model: "gpt-4o-mini",
             messages: openAIMessages,
+            stream: true, // <-- key change
           }),
         }
       );
 
-      if (!apiResponse.ok) {
+      if (!apiResponse.ok || !apiResponse.body) {
         throw new Error(`API request failed with status ${apiResponse.status}`);
       }
 
-      const responseData = await apiResponse.json();
+      const reader = apiResponse.body.getReader();
+      const decoder = new TextDecoder();
+      let done = false;
 
-      const assistantResponseText =
-        responseData?.choices?.[0]?.message?.content ?? "(No content returned)";
+      while (!done) {
+        const { value, done: doneReading } = await reader.read();
+        done = doneReading;
+        const chunk = decoder.decode(value || new Uint8Array(), {
+          stream: true,
+        });
 
-      const assistantMessage: ChatMessage = {
-        text: assistantResponseText,
-        role: "assistant",
-        timestamp: currentTimestamp,
-        id: crypto.randomUUID(),
-      };
+        // SSE lines look like: "data: {...}\n\n"
+        const lines = chunk.split("\n").filter(Boolean);
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          const data = line.replace("data: ", "");
 
-      setChatMessages((previousMessages) => [
-        ...previousMessages,
-        assistantMessage,
-      ]);
+          if (data === "[DONE]") {
+            done = true;
+            break;
+          }
+
+          const json = JSON.parse(data);
+          const delta = json.choices?.[0]?.delta?.content ?? "";
+          if (!delta) continue;
+
+          // Append streamed text to the last assistant message
+          setChatMessages((prev) =>
+            prev.map((msg) =>
+              msg.id === assistantId ? { ...msg, text: msg.text + delta } : msg
+            )
+          );
+        }
+      }
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "Unexpected error occurred.";
       setAPIError(errorMessage);
-      console.error("OpenAI API request failed:", error);
     } finally {
       setIsLoading(false);
     }
