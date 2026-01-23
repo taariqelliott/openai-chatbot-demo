@@ -22,7 +22,6 @@ export default function ChatPage() {
   const [messageInput, setMessageInput] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(true);
-  const [copiedText, setCopiedText] = useState("");
   const [isCopiedModalActive, setIsCopiedModalActive] = useState(false);
 
   const { chatMessages, sendMessage, apiError, isLoading, clearChatHistory } =
@@ -124,7 +123,6 @@ export default function ChatPage() {
                   <div
                     onClick={() => {
                       navigator.clipboard.writeText(userMessage.text);
-                      setCopiedText(userMessage.text);
                       setIsCopiedModalActive(true);
                       setTimeout(() => {
                         setIsCopiedModalActive((prev) => !prev);
@@ -310,7 +308,6 @@ export default function ChatPage() {
                         }`}
                         onClick={() => {
                           navigator.clipboard.writeText(message.text);
-                          setCopiedText(message.text);
                           setIsCopiedModalActive(true);
                           setTimeout(() => {
                             setIsCopiedModalActive((prev) => !prev);
