@@ -15,18 +15,19 @@ import {
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Markdown from "react-markdown";
 import useOpenAIService from "./hooks/useOpenAIService";
+import { themes } from "./theme";
 
 export default function ChatPage() {
   const [messageInput, setMessageInput] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(true);
-  const [copiedText, setCopiedText] = useState("");
   const { chatMessages, sendMessage, apiError, isLoading, clearChatHistory } =
     useOpenAIService();
   const messagesContainerEndRef = useRef<HTMLDivElement>(null);
   const userMessageHistory = chatMessages.filter(
     (message) => message.role === "user"
   );
+  const theme = isDarkMode ? themes.dark : themes.light;
 
   const scrollToBottom = () => {
     messagesContainerEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -65,47 +66,6 @@ export default function ChatPage() {
       handleSendMessage();
     }
   };
-
-  const theme = isDarkMode
-    ? {
-        appBg: "bg-linear-to-br from-zinc-950 via-zinc-900 to-purple-950",
-        panelBg: "bg-linear-to-b from-zinc-900 to-zinc-800",
-        panelBorder: "border-zinc-700",
-        headerBg: "bg-linear-to-r from-zinc-900 via-zinc-800 to-zinc-900",
-        headerText: "text-zinc-100",
-        subText: "text-zinc-500",
-        hoverBg: "hover:bg-zinc-700",
-        buttonText: "text-zinc-400 hover:text-zinc-200",
-        cardBg: "bg-zinc-800",
-        inputBg: "bg-zinc-700",
-        inputText: "text-zinc-100 placeholder-zinc-500",
-        assistantBubble:
-          "bg-linear-to-br from-zinc-800 to-zinc-900 text-zinc-100",
-        userBubble: "bg-linear-to-br from-cyan-400 to-cyan-600 text-zinc-900",
-        assistantTime: "text-zinc-500",
-        userTime: "text-zinc-700",
-        overlay: "bg-black/50",
-      }
-    : {
-        appBg: "bg-linear-to-br from-slate-50 via-slate-100 to-slate-200",
-        panelBg: "bg-linear-to-b from-white to-slate-50",
-        panelBorder: "border-slate-200",
-        headerBg: "bg-linear-to-r from-white via-slate-50 to-white",
-        headerText: "text-slate-900",
-        subText: "text-slate-500",
-        hoverBg: "hover:bg-slate-100",
-        buttonText: "text-slate-500 hover:text-slate-700",
-        cardBg: "bg-white",
-        inputBg:
-          "bg-slate-100 border border-slate-200 shadow-md shadow-slate-200/50",
-        inputText: "text-slate-900 placeholder-slate-400",
-        assistantBubble:
-          "bg-linear-to-br from-white to-slate-100 text-slate-900 border-slate-300 border",
-        userBubble: "bg-linear-to-br from-cyan-400 to-cyan-600 text-slate-900",
-        assistantTime: "text-slate-500",
-        userTime: "text-slate-700",
-        overlay: "bg-black/30",
-      };
 
   return (
     <div className={`flex h-screen overflow-hidden ${theme.appBg}`}>
@@ -218,7 +178,7 @@ export default function ChatPage() {
             )}
             <div className="flex items-center gap-2">
               <div
-                className="flex h-7 w-7 md:h-8 md:w-8 items-center justify-center rounded-lg bg-linear-to-br from-purple-500 to-cyan-500"
+                className="flex h-7 w-7 md:h-8 md:w-8 items-center justify-center rounded-lg bg-linear-to-br from-fuchsia-500 to-cyan-500"
                 aria-hidden="true"
               >
                 <Bot className="h-4 w-4 md:h-5 md:w-5 text-white" />
@@ -263,10 +223,10 @@ export default function ChatPage() {
             {chatMessages.length === 0 ? (
               <div className="flex flex-col items-center justify-center text-center px-4">
                 <div
-                  className="mb-3 md:mb-4 flex h-12 w-12 md:h-16 md:w-16 items-center justify-center rounded-2xl bg-purple-500/10 ring-1 ring-purple-500/20"
+                  className="mb-3 md:mb-4 flex h-12 w-12 md:h-16 md:w-16 items-center justify-center rounded-2xl bg-fuchsia-500/10 ring-1 ring-fuchsia-500/20"
                   aria-hidden="true"
                 >
-                  <Bot className="h-6 w-6 md:h-8 md:w-8 text-purple-400" />
+                  <Bot className="h-6 w-6 md:h-8 md:w-8 text-fuchsia-400" />
                 </div>
                 <h2
                   className={`mb-2 text-lg md:text-xl font-medium ${theme.headerText}`}
@@ -288,14 +248,14 @@ export default function ChatPage() {
                 >
                   {message.role === "assistant" && (
                     <div
-                      className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-purple-500 to-cyan-500 shadow-sm"
+                      className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-fuchsia-500 to-cyan-500 shadow-sm"
                       aria-hidden="true"
                     >
                       <Bot className="h-3.5 w-3.5 md:h-4 md:w-4 text-white" />
                     </div>
                   )}
                   <div
-                    className={`max-w-[85%] md:max-w-[80%] min-w-40 rounded-2xl px-3 py-2 md:px-4 md:py-3 ${
+                    className={`max-w-[85%] md:max-w-[80%] min-w-44 rounded-2xl px-3 py-2 md:px-4 md:py-3 ${
                       message.role === "user"
                         ? theme.userBubble
                         : theme.assistantBubble
@@ -322,9 +282,7 @@ export default function ChatPage() {
                             : theme.assistantTime
                         }`}
                         onClick={() => {
-                          setCopiedText(message.text);
-                          navigator.clipboard.writeText(copiedText);
-                          // alert(`Text copied: ${message.text}`);
+                          navigator.clipboard.writeText(message.text);
                         }}
                       >
                         <Copy size={15} />
@@ -346,7 +304,7 @@ export default function ChatPage() {
             {isLoading && (
               <div className="flex gap-2 md:gap-3" aria-live="polite">
                 <div
-                  className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-purple-500 to-cyan-500 shadow-sm"
+                  className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-fuchsia-500 to-cyan-500 shadow-sm"
                   aria-hidden="true"
                 >
                   <Bot className="h-3.5 w-3.5 md:h-4 md:w-4 text-white" />
@@ -417,7 +375,7 @@ export default function ChatPage() {
                   onClick={handleSendMessage}
                   disabled={messageInput.trim() === "" || isLoading}
                   aria-label={isLoading ? "Sending message" : "Send message"}
-                  className="flex h-9 w-9 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-purple-500 to-cyan-500 text-white transition-all hover:from-purple-500 hover:to-cyan-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-9 w-9 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-fuchsia-500 to-cyan-500 text-white transition-all hover:from-fuchsia-500 hover:to-cyan-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isLoading ? (
                     <Loader2
