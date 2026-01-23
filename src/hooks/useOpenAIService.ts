@@ -28,6 +28,7 @@ export default function useOpenAIService() {
     setIsLoading(true);
 
     const currentTimestamp = createFormattedTimestamp();
+
     setUserPromptHistory((previousHistory) => [
       ...previousHistory,
       {
@@ -59,7 +60,7 @@ export default function useOpenAIService() {
       });
 
       const apiResponse = await fetch(
-        "https://api.openai.com/v1/chat/completions",
+        `${import.meta.env.VITE_OPENAI_CHAT_COMPLETION_ENDPOINT}`,
         {
           method: "POST",
           headers: {
@@ -78,6 +79,7 @@ export default function useOpenAIService() {
       }
 
       const responseData = await apiResponse.json();
+
       const assistantResponseText =
         responseData?.choices?.[0]?.message?.content ?? "(No content returned)";
 

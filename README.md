@@ -1,12 +1,12 @@
 # OpenAI Chatbot Demo
 
-A simple React chat app that connects to OpenAI's API, letting users send prompts and receive AI responses in a clean interface.
+**A simple React chat app connects to OpenAI’s API, allowing users to send prompts and receive contextual responses.**
 
 ---
 
 ## What It Does
 
-- Send messages and get AI responses
+- Send messages and get AI responses with past context
 - View chat history in a sidebar
 - Supports markdown formatting
 - Clear conversations with one click
@@ -17,23 +17,24 @@ A simple React chat app that connects to OpenAI's API, letting users send prompt
 ## Built With
 
 - **React 19** + TypeScript
-- **Vite** (fast build tool)
-- **Tailwind CSS** (styling)
-- **OpenAI API** (AI responses)
-- **React Markdown** (formatted messages)
-- **Lucide React** (icons)
+- **Vite**
+- **Tailwind CSS**
+- **OpenAI API**
+- **React Markdown**
+- **Lucide React**
 
 ---
 
 ## Getting Started
 
-**You'll need:**
+### Prerequisites
 
 - Node.js v18+
 - An OpenAI API key
 
-**Steps:**
+### Setup Steps
 
+<!-- markdownlint-disable MD029 -->
 1. **Clone and install**
 
 ```bash
@@ -50,15 +51,16 @@ pnpm install
 bun install
 ```
 
-1. **Add your API key**
+2. **Add your API key**
 
-Create a `.env` file:
+Create a `.env` file in the project root. This keeps sensitive values (like API keys) out of your source code.
 
 ```bash
 VITE_OPENAI_API_KEY="your_openai_api_key_here"
+VITE_OPENAI_CHAT_COMPLETION_ENDPOINT="https://api.openai.com/v1/chat/completions"
 ```
 
-1. **Run it**
+3. **Run it**
 
 ```bash
 # Choose your package manager:
@@ -71,7 +73,8 @@ pnpm dev
 bun run dev
 ```
 
-1. **Open** `http://localhost:5173` in your browser
+4. **Open** `http://localhost:5173` in your browser
+<!-- markdownlint-enable MD029 -->
 
 ---
 
@@ -94,6 +97,13 @@ openai-chatbot-demo/
 ├── .env                           # Your API key (keep private)
 └── package.json
 ```
+
+---
+
+## Environment Variables
+
+- `VITE_OPENAI_API_KEY`: Your OpenAI API key (required)
+- `VITE_OPENAI_CHAT_COMPLETION_ENDPOINT`: OpenAI chat completions endpoint (required)
 
 ---
 

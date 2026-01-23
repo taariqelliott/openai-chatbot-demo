@@ -62,7 +62,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-zinc-900">
+    <div className="flex h-screen overflow-hidden bg-linear-to-br from-zinc-950 via-zinc-900 to-lime-950">
       {isSidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/50 md:hidden"
@@ -73,7 +73,7 @@ export default function ChatPage() {
 
       <aside
         id="sidebar"
-        className={`fixed md:static inset-y-0 left-0 z-50 flex flex-col border-r border-zinc-700 bg-zinc-800 transition-all duration-300 ${
+        className={`fixed md:static inset-y-0 left-0 z-50 flex flex-col border-r border-zinc-700 bg-linear-to-b from-zinc-900 to-zinc-800 transition-all duration-300 ${
           isSidebarOpen ? "w-64" : "w-0 md:w-0"
         } overflow-hidden`}
       >
@@ -116,7 +116,7 @@ export default function ChatPage() {
       <div id="chat-area" className="flex flex-1 flex-col overflow-hidden">
         <header
           id="header"
-          className="flex h-14 items-center justify-between border-b border-zinc-700 bg-zinc-800 px-3 md:px-4"
+          className="flex h-14 items-center justify-between border-b border-zinc-700 bg-linear-to-r from-zinc-900 via-zinc-800 to-zinc-900 px-3 md:px-4"
         >
           <div className="flex items-center gap-2 md:gap-3">
             <button
@@ -143,7 +143,7 @@ export default function ChatPage() {
             )}
             <div className="flex items-center gap-2">
               <div
-                className="flex h-7 w-7 md:h-8 md:w-8 items-center justify-center rounded-lg bg-linear-to-br from-pink-500 to-cyan-500"
+                className="flex h-7 w-7 md:h-8 md:w-8 items-center justify-center rounded-lg bg-linear-to-br from-lime-500 to-cyan-500"
                 aria-hidden="true"
               >
                 <Bot className="h-4 w-4 md:h-5 md:w-5 text-white" />
@@ -186,10 +186,10 @@ export default function ChatPage() {
             {chatMessages.length === 0 ? (
               <div className="flex flex-col items-center justify-center text-center px-4">
                 <div
-                  className="mb-3 md:mb-4 flex h-12 w-12 md:h-16 md:w-16 items-center justify-center rounded-2xl bg-pink-500/10 ring-1 ring-pink-500/20"
+                  className="mb-3 md:mb-4 flex h-12 w-12 md:h-16 md:w-16 items-center justify-center rounded-2xl bg-lime-500/10 ring-1 ring-lime-500/20"
                   aria-hidden="true"
                 >
-                  <Bot className="h-6 w-6 md:h-8 md:w-8 text-pink-400" />
+                  <Bot className="h-6 w-6 md:h-8 md:w-8 text-lime-400" />
                 </div>
                 <h2 className="mb-2 text-lg md:text-xl font-medium text-zinc-200">
                   How can I help you today?
@@ -209,7 +209,7 @@ export default function ChatPage() {
                 >
                   {message.role === "assistant" && (
                     <div
-                      className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-pink-500 to-cyan-500 shadow-sm"
+                      className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-lime-500 to-cyan-500 shadow-sm"
                       aria-hidden="true"
                     >
                       <Bot className="h-3.5 w-3.5 md:h-4 md:w-4 text-white" />
@@ -218,8 +218,8 @@ export default function ChatPage() {
                   <div
                     className={`max-w-[85%] md:max-w-[80%] rounded-2xl px-3 py-2 md:px-4 md:py-3 ${
                       message.role === "user"
-                        ? "bg-cyan-500 text-zinc-700"
-                        : "bg-zinc-800 text-zinc-100"
+                        ? "bg-linear-to-br from-cyan-400 to-cyan-600 text-zinc-900"
+                        : "bg-linear-to-br from-zinc-800 to-zinc-900 text-zinc-100"
                     }`}
                   >
                     <div className="whitespace-pre-wrap text-xs md:text-sm leading-relaxed">
@@ -238,7 +238,7 @@ export default function ChatPage() {
                   </div>
                   {message.role === "user" && (
                     <div
-                      className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-500 shadow-sm"
+                      className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-700 shadow-sm"
                       aria-hidden="true"
                     >
                       <User className="h-3.5 w-3.5 md:h-4 md:w-4 text-cyan-400" />
@@ -251,7 +251,7 @@ export default function ChatPage() {
             {isLoading && (
               <div className="flex gap-2 md:gap-3" aria-live="polite">
                 <div
-                  className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-pink-500 to-cyan-500 shadow-sm"
+                  className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-lime-500 to-cyan-500 shadow-sm"
                   aria-hidden="true"
                 >
                   <Bot className="h-3.5 w-3.5 md:h-4 md:w-4 text-white" />
@@ -286,7 +286,7 @@ export default function ChatPage() {
 
         <footer
           id="input-area"
-          className="border-t border-zinc-700 bg-zinc-800 px-3 md:px-4 py-3 md:py-4"
+          className="border-t border-zinc-700 bg-linear-to-r from-zinc-900 via-zinc-800 to-zinc-900 px-3 md:px-4 py-3 md:py-4"
         >
           <div className="mx-auto w-full max-w-2xl">
             <div>
@@ -318,7 +318,7 @@ export default function ChatPage() {
                   onClick={handleSendMessage}
                   disabled={messageInput.trim() === "" || isLoading}
                   aria-label={isLoading ? "Sending message" : "Send message"}
-                  className="flex h-9 w-9 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-pink-500 to-cyan-500 text-white transition-all hover:from-pink-500 hover:to-cyan-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex h-9 w-9 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-lime-500 to-cyan-500 text-white transition-all hover:from-lime-500 hover:to-cyan-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isLoading ? (
                     <Loader2
