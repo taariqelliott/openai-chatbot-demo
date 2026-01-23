@@ -53,4 +53,9 @@
 //   console.log(event);
 // }
 
-console.log(import.meta.env.OPENAI_API_KEY);
+console.log("Date String:", new Date().toDateString());
+console.log("ISO String:", new Date().toISOString());
+console.log("Locale Date String:", new Date().toLocaleDateString());
+console.log("Locale String:", new Date().toLocaleString());
+console.log("Time String:", new Date().toTimeString());
+console.log("UTC String:", new Date().toUTCString());
