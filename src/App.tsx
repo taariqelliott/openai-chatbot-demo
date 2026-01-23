@@ -13,229 +13,323 @@ import Markdown from "react-markdown";
 import useOpenAIService from "./hooks/useOpenAIService";
 
 export default function ChatPage() {
-  const [input, setInput] = useState("");
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const { messages, sendMessage, openAIError, isLoading, clearChat } =
+  const [messageInput, setMessageInput] = useState("");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const { chatMessages, sendMessage, apiError, isLoading, clearChatHistory } =
     useOpenAIService();
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const userPrompts = messages.filter((msg) => msg.sender === "user");
+  const messagesContainerEndRef = useRef<HTMLDivElement>(null);
+  const userMessageHistory = chatMessages.filter(
+    (message) => message.role === "user"
+  );
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesContainerEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+    if (window.innerWidth >= 768) {
+      setIsSidebarOpen(true);
+    }
 
-  const handleSend = () => {
-    if (input.trim() === "" || isLoading) return;
-    sendMessage(input);
-    setInput("");
+    const handleWindowResize = () => {
+      if (window.innerWidth < 768) {
+        setIsSidebarOpen((previousState) =>
+          previousState ? false : previousState
+        );
+      }
+    };
+
+    window.addEventListener("resize", handleWindowResize);
+    return () => window.removeEventListener("resize", handleWindowResize);
+  }, []);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [chatMessages]);
+
+  const handleSendMessage = () => {
+    if (messageInput.trim() === "" || isLoading) return;
+    sendMessage(messageInput);
+    setMessageInput("");
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+  const handleInputKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
-      handleSend();
+      handleSendMessage();
     }
   };
 
   return (
     <div className="flex h-screen overflow-hidden bg-stone-900">
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       <aside
-        className={`flex flex-col border-r border-stone-700 bg-stone-800 transition-all duration-300 ${
-          sidebarOpen ? "w-64" : "w-0"
+        id="sidebar"
+        className={`fixed md:static inset-y-0 left-0 z-50 flex flex-col border-r border-stone-700 bg-stone-800 transition-all duration-300 ${
+          isSidebarOpen ? "w-64" : "w-0 md:w-0"
         } overflow-hidden`}
       >
         <div className="flex h-14 items-center justify-between border-b border-stone-700 px-4">
           <h2 className="text-sm font-medium text-stone-300">Prompt History</h2>
           <button
             type="button"
-            onClick={() => setSidebarOpen(false)}
+            onClick={() => setIsSidebarOpen(false)}
+            aria-label="Close sidebar"
+            aria-controls="sidebar"
             className="rounded p-1 text-stone-400 transition-colors hover:bg-stone-700 hover:text-stone-200"
           >
-            <PanelLeftClose className="h-5 w-5" />
+            <PanelLeftClose className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-2">
-          {userPrompts.length === 0 ? (
+        <nav className="flex-1 overflow-y-auto p-2">
+          {userMessageHistory.length === 0 ? (
             <p className="px-2 py-4 text-center text-xs text-stone-500">
               No prompts yet
             </p>
           ) : (
             <ul className="space-y-1">
-              {userPrompts.map((prompt) => (
-                <li key={prompt.index}>
-                  <div className="flex items-start gap-2 rounded-lg px-3 py-2 text-sm text-stone-300 transition-colors hover:bg-stone-700 cursor-pointer">
-                    <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-lime-400" />
-                    <span className="line-clamp-2">{prompt.text}</span>
+              {userMessageHistory.map((userMessage) => (
+                <li key={userMessage.id}>
+                  <div className="w-full flex items-start gap-2 rounded-lg px-3 py-2 text-sm text-stone-300 transition-colors hover:bg-stone-700 cursor-pointer text-left">
+                    <MessageSquare
+                      className="mt-0.5 h-4 w-4 shrink-0 text-lime-400"
+                      aria-hidden="true"
+                    />
+                    <span className="line-clamp-2">{userMessage.text}</span>
                   </div>
                 </li>
               ))}
             </ul>
           )}
-        </div>
+        </nav>
       </aside>
 
-      {/* Main Chat Area */}
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Header */}
-        <header className="flex h-14 items-center justify-between border-b border-stone-700 bg-stone-800 px-4">
-          <div className="flex items-center gap-3">
-            {!sidebarOpen && (
+      <div id="chat-area" className="flex flex-1 flex-col overflow-hidden">
+        <header
+          id="header"
+          className="flex h-14 items-center justify-between border-b border-stone-700 bg-stone-800 px-3 md:px-4"
+        >
+          <div className="flex items-center gap-2 md:gap-3">
+            <button
+              type="button"
+              onClick={() => setIsSidebarOpen(true)}
+              aria-label="Open sidebar"
+              aria-expanded={isSidebarOpen}
+              aria-controls="sidebar"
+              className="rounded p-1.5 text-stone-400 transition-colors hover:bg-stone-700 hover:text-stone-200 md:hidden"
+            >
+              <PanelLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            {!isSidebarOpen && (
               <button
                 type="button"
-                onClick={() => setSidebarOpen(true)}
-                className="rounded p-1.5 text-stone-400 transition-colors hover:bg-stone-700 hover:text-stone-200"
+                onClick={() => setIsSidebarOpen(true)}
+                aria-label="Open sidebar"
+                aria-expanded={isSidebarOpen}
+                aria-controls="sidebar"
+                className="hidden md:flex rounded p-1.5 text-stone-400 transition-colors hover:bg-stone-700 hover:text-stone-200"
               >
-                <PanelLeft className="h-5 w-5" />
+                <PanelLeft className="h-5 w-5" aria-hidden="true" />
               </button>
             )}
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-linear-to-br from-purple-500 to-lime-600">
-                <Bot className="h-5 w-5 text-white" />
+              <div
+                className="flex h-7 w-7 md:h-8 md:w-8 items-center justify-center rounded-lg bg-linear-to-br from-purple-500 to-lime-600"
+                aria-hidden="true"
+              >
+                <Bot className="h-4 w-4 md:h-5 md:w-5 text-white" />
               </div>
-              <h1 className="text-lg font-semibold text-stone-100">
-                OpenAI Chatbot Demo
+              <h1 className="text-base md:text-lg font-semibold text-stone-100">
+                <span className="hidden sm:inline">OpenAI Chatbot Demo</span>
+                <span className="sm:hidden">Chatbot</span>
               </h1>
             </div>
           </div>
-          {messages.length > 0 && (
+          {chatMessages.length > 0 && (
             <button
               type="button"
-              onClick={clearChat}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-stone-400 transition-colors hover:bg-stone-700 hover:text-stone-200"
+              onClick={clearChatHistory}
+              aria-label="Clear chat history"
+              className="flex items-center gap-1 md:gap-1.5 rounded-lg px-2 py-1.5 md:px-3 text-xs md:text-sm text-stone-400 transition-colors hover:bg-stone-700 hover:text-stone-200"
             >
-              <Trash2 className="h-4 w-4" />
-              Clear
+              <Trash2
+                className="h-3.5 w-3.5 md:h-4 md:w-4"
+                aria-hidden="true"
+              />
+              <span className="hidden sm:inline">Clear</span>
             </button>
           )}
         </header>
 
-        {/* Messages Area */}
         <main
-          className={`flex-1 min-h-0 overflow-y-auto px-4 py-6 ${
-            messages.length === 0 ? "flex" : ""
+          id="messages"
+          className={`flex-1 min-h-0 overflow-y-auto px-3 py-4 md:px-4 md:py-6 ${
+            chatMessages.length === 0 ? "flex" : ""
           }`}
         >
           <div
-            className={`mx-auto max-w-2xl ${
-              messages.length === 0
-                ? "flex flex-col items-center justify-center w-full"
-                : "space-y-4"
+            className={`mx-auto w-full max-w-2xl ${
+              chatMessages.length === 0
+                ? "flex flex-col items-center justify-center"
+                : "space-y-3 md:space-y-4"
             }`}
           >
-            {messages.length === 0 ? (
-              <div className="flex flex-col items-center justify-center text-center">
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-500/10 ring-1 ring-purple-500/20">
-                  <Bot className="h-8 w-8 text-purple-400" />
+            {chatMessages.length === 0 ? (
+              <div className="flex flex-col items-center justify-center text-center px-4">
+                <div
+                  className="mb-3 md:mb-4 flex h-12 w-12 md:h-16 md:w-16 items-center justify-center rounded-2xl bg-purple-500/10 ring-1 ring-purple-500/20"
+                  aria-hidden="true"
+                >
+                  <Bot className="h-6 w-6 md:h-8 md:w-8 text-purple-400" />
                 </div>
-                <h2 className="mb-2 text-xl font-medium text-stone-200">
+                <h2 className="mb-2 text-lg md:text-xl font-medium text-stone-200">
                   How can I help you today?
                 </h2>
-                <p className="max-w-sm text-sm text-stone-500">
+                <p className="max-w-sm text-xs md:text-sm text-stone-500">
                   Type a message below to start a conversation with the AI
                   assistant.
                 </p>
               </div>
             ) : (
-              messages.map((msg) => (
-                <div
-                  key={msg.index}
-                  className={`flex gap-3 ${
-                    msg.sender === "user" ? "justify-end" : "justify-start"
+              chatMessages.map((message) => (
+                <article
+                  key={message.id}
+                  className={`flex gap-2 md:gap-3 ${
+                    message.role === "user" ? "justify-end" : "justify-start"
                   }`}
                 >
-                  {msg.sender === "bot" && (
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-purple-500 to-lime-600 shadow-sm">
-                      <Bot className="h-4 w-4 text-white" />
+                  {message.role === "assistant" && (
+                    <div
+                      className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-purple-500 to-lime-600 shadow-sm"
+                      aria-hidden="true"
+                    >
+                      <Bot className="h-3.5 w-3.5 md:h-4 md:w-4 text-white" />
                     </div>
                   )}
                   <div
-                    className={`max-w-[80%] rounded-2xl px-4 py-3 ${
-                      msg.sender === "user"
+                    className={`max-w-[85%] md:max-w-[80%] rounded-2xl px-3 py-2 md:px-4 md:py-3 ${
+                      message.role === "user"
                         ? "bg-lime-500 text-stone-700"
                         : "bg-stone-800 text-stone-100"
                     }`}
                   >
-                    <p className="whitespace-pre-wrap text-sm leading-relaxed">
-                      <Markdown>{msg.text}</Markdown>
-                    </p>
-                    <p
-                      className={`mt-1 text-[11px] ${
-                        msg.sender === "user"
+                    <div className="whitespace-pre-wrap text-xs md:text-sm leading-relaxed">
+                      <Markdown>{message.text}</Markdown>
+                    </div>
+                    <time
+                      dateTime={message.timestamp}
+                      className={`mt-1 text-[10px] md:text-[11px] block ${
+                        message.role === "user"
                           ? "text-stone-700"
                           : "text-stone-500"
                       }`}
                     >
-                      {msg.timestamp}
-                    </p>
+                      {message.timestamp}
+                    </time>
                   </div>
-                  {msg.sender === "user" && (
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-stone-600 shadow-sm">
-                      <User className="h-4 w-4 text-lime-400" />
+                  {message.role === "user" && (
+                    <div
+                      className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-lg bg-stone-600 shadow-sm"
+                      aria-hidden="true"
+                    >
+                      <User className="h-3.5 w-3.5 md:h-4 md:w-4 text-lime-400" />
                     </div>
                   )}
-                </div>
+                </article>
               ))
             )}
 
             {isLoading && (
-              <div className="flex gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-purple-500 to-lime-600 shadow-sm">
-                  <Bot className="h-4 w-4 text-white" />
+              <div className="flex gap-2 md:gap-3" aria-live="polite">
+                <div
+                  className="flex h-7 w-7 md:h-8 md:w-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-purple-500 to-lime-600 shadow-sm"
+                  aria-hidden="true"
+                >
+                  <Bot className="h-3.5 w-3.5 md:h-4 md:w-4 text-white" />
                 </div>
-                <div className="flex items-center gap-2 rounded-2xl bg-stone-800 px-4 py-3 ring-1 ring-stone-700">
-                  <Loader2 className="h-4 w-4 animate-spin text-lime-500" />
-                  <span className="text-sm text-stone-400">Thinking...</span>
+                <div className="flex items-center gap-2 rounded-2xl bg-stone-800 px-3 py-2 md:px-4 md:py-3 ring-1 ring-stone-700">
+                  <Loader2
+                    className="h-3.5 w-3.5 md:h-4 md:w-4 animate-spin text-lime-500"
+                    aria-hidden="true"
+                  />
+                  <span className="text-xs md:text-sm text-stone-400">
+                    Thinking...
+                  </span>
                 </div>
               </div>
             )}
 
-            <div ref={messagesEndRef} />
+            <div ref={messagesContainerEndRef} />
           </div>
         </main>
 
-        {/* Error Message */}
-        {openAIError && (
-          <div className="border-t border-red-800 bg-red-900/50 px-4 py-3">
+        {apiError && (
+          <div
+            id="error-message"
+            role="alert"
+            className="border-t border-red-800 bg-red-900/50 px-3 md:px-4 py-2 md:py-3"
+          >
             <div className="mx-auto max-w-2xl">
-              <p className="text-sm text-red-300">{openAIError}</p>
+              <p className="text-xs md:text-sm text-red-300">{apiError}</p>
             </div>
           </div>
         )}
 
-        {/* Input Area */}
-        <footer className="border-t border-stone-700 bg-stone-800 px-4 py-4">
-          <div className="mx-auto max-w-2xl">
-            <div className="flex items-end gap-3 rounded-xl bg-stone-700 p-2">
-              <textarea
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="Type your message..."
-                rows={1}
-                className="flex-1 resize-none bg-transparent px-2 py-2 text-sm text-stone-100 placeholder-stone-500 outline-none"
-                style={{ maxHeight: "120px" }}
-              />
-              <button
-                type="button"
-                onClick={handleSend}
-                disabled={input.trim() === "" || isLoading}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-purple-500 to-lime-600 text-white transition-all hover:from-purple-600 hover:to-lime-700 disabled:cursor-not-allowed disabled:opacity-50"
+        <footer
+          id="input-area"
+          className="border-t border-stone-700 bg-stone-800 px-3 md:px-4 py-3 md:py-4"
+        >
+          <div className="mx-auto w-full max-w-2xl">
+            <div>
+              <div className="flex items-end gap-2 md:gap-3 rounded-xl bg-stone-700 p-1.5 md:p-2">
+                <label htmlFor="message-input" className="sr-only">
+                  Type your message
+                </label>
+                <textarea
+                  id="message-input"
+                  value={messageInput}
+                  onChange={(event) => setMessageInput(event.target.value)}
+                  onKeyDown={handleInputKeyDown}
+                  placeholder="Type your message..."
+                  rows={1}
+                  className="flex-1 resize-none bg-transparent px-2 py-1.5 md:py-2 text-xs md:text-sm text-stone-100 placeholder-stone-500 outline-none"
+                  style={{ maxHeight: "120px" }}
+                />
+                <button
+                  type="button"
+                  onClick={handleSendMessage}
+                  disabled={messageInput.trim() === "" || isLoading}
+                  aria-label={isLoading ? "Sending message" : "Send message"}
+                  className="flex h-9 w-9 md:h-10 md:w-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-purple-500 to-lime-600 text-white transition-all hover:from-purple-600 hover:to-lime-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isLoading ? (
+                    <Loader2
+                      className="h-4 w-4 md:h-5 md:w-5 animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Send
+                      className="h-4 w-4 md:h-5 md:w-5"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              </div>
+              <p
+                id="input-help"
+                className="mt-1.5 md:mt-2 text-center text-[10px] md:text-xs text-stone-500"
               >
-                {isLoading ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                ) : (
-                  <Send className="h-5 w-5" />
-                )}
-              </button>
+                Press Enter to send, Shift + Enter for new line
+              </p>
             </div>
-            <p className="mt-2 text-center text-xs text-stone-500">
-              Press Enter to send, Shift + Enter for new line
-            </p>
           </div>
         </footer>
       </div>

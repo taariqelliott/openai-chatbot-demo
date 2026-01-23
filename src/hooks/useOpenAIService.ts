@@ -1,61 +1,64 @@
-"use client";
-
 import { useState } from "react";
+import type {
+  ChatMessage,
+  OpenAIMessage,
+  UserPromptHistoryItem,
+} from "../constants";
 
-interface Message {
-  text: string;
-  sender: "user" | "bot";
-  timestamp: string;
-  index: string;
-}
-
-interface PromptHistoryItem {
-  prompt: string;
-  timestamp: string;
-}
+const createFormattedTimestamp = (): string => {
+  return new Date().toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
 
 export default function useOpenAIService() {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [openAIError, setOpenAIError] = useState<string | null>(null);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [apiError, setAPIError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [promptHistory, setPromptHistory] = useState<PromptHistoryItem[]>([]);
+  const [userPromptHistory, setUserPromptHistory] = useState<
+    UserPromptHistoryItem[]
+  >([]);
 
-  const sendMessage = async (message: string) => {
-    setOpenAIError(null);
+  const sendMessage = async (userMessageText: string) => {
+    setAPIError(null);
     setIsLoading(true);
 
-    setPromptHistory((prev) => [
-      ...prev,
+    const currentTimestamp = createFormattedTimestamp();
+    setUserPromptHistory((previousHistory) => [
+      ...previousHistory,
       {
-        prompt: message,
-        timestamp: new Date().toLocaleString(undefined, {
-          year: "numeric",
-          month: "short",
-          day: "2-digit",
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
+        prompt: userMessageText,
+        timestamp: currentTimestamp,
       },
     ]);
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        text: message,
-        sender: "user",
-        timestamp: new Date().toLocaleString(undefined, {
-          year: "numeric",
-          month: "short",
-          day: "2-digit",
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        index: crypto.randomUUID(),
-      },
-    ]);
+    const userMessage: ChatMessage = {
+      text: userMessageText,
+      role: "user",
+      timestamp: currentTimestamp,
+      id: crypto.randomUUID(),
+    };
+
+    setChatMessages((previousMessages) => [...previousMessages, userMessage]);
 
     try {
-      const response = await fetch(
+      const openAIMessages: OpenAIMessage[] = chatMessages.map(
+        (chatMessage) => ({
+          role: chatMessage.role,
+          content: chatMessage.text,
+        })
+      );
+
+      openAIMessages.push({
+        role: "user",
+        content: userMessageText,
+      });
+
+      const apiResponse = await fetch(
         "https://api.openai.com/v1/chat/completions",
         {
           method: "POST",
@@ -65,56 +68,52 @@ export default function useOpenAIService() {
           },
           body: JSON.stringify({
             model: "gpt-4o-mini",
-            messages: [{ role: "user", content: message }],
+            messages: openAIMessages,
           }),
         }
       );
 
-      if (!response.ok) {
-        throw new Error(`API request failed with status ${response.status}`);
+      if (!apiResponse.ok) {
+        throw new Error(`API request failed with status ${apiResponse.status}`);
       }
 
-      const data = await response.json();
-      const responseMessage =
-        data?.choices?.[0]?.message?.content ?? "(No content returned)";
+      const responseData = await apiResponse.json();
+      const assistantResponseText =
+        responseData?.choices?.[0]?.message?.content ?? "(No content returned)";
 
-      setMessages((prev) => [
-        ...prev,
-        {
-          text: responseMessage,
-          sender: "bot",
-          timestamp: new Date().toLocaleString(undefined, {
-            year: "numeric",
-            month: "short",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-          index: crypto.randomUUID(),
-        },
+      const assistantMessage: ChatMessage = {
+        text: assistantResponseText,
+        role: "assistant",
+        timestamp: currentTimestamp,
+        id: crypto.randomUUID(),
+      };
+
+      setChatMessages((previousMessages) => [
+        ...previousMessages,
+        assistantMessage,
       ]);
-    } catch (err) {
+    } catch (error) {
       const errorMessage =
-        err instanceof Error ? err.message : "Unexpected error occurred.";
-      setOpenAIError(errorMessage);
-      console.error("OpenAI request failed:", err);
+        error instanceof Error ? error.message : "Unexpected error occurred.";
+      setAPIError(errorMessage);
+      console.error("OpenAI API request failed:", error);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const clearChat = () => {
-    setMessages([]);
-    setPromptHistory([]);
-    setOpenAIError(null);
+  const clearChatHistory = () => {
+    setChatMessages([]);
+    setUserPromptHistory([]);
+    setAPIError(null);
   };
 
   return {
-    messages,
+    chatMessages,
     sendMessage,
-    openAIError,
-    promptHistory,
+    apiError,
+    userPromptHistory,
     isLoading,
-    clearChat,
+    clearChatHistory,
   };
 }
