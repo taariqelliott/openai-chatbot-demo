@@ -118,23 +118,25 @@ export default function ChatPage() {
               {userMessageHistory.map((userMessage) => (
                 <li key={userMessage.id}>
                   <div
-                    className={`w-full flex items-start gap-2 rounded-lg px-3 py-2 text-sm transition-colors cursor-pointer text-left ${theme.headerText} ${theme.hoverBg}`}
+                    className={`w-full flex items-start gap-2 rounded-lg px-3 py-2 text-sm transition-colors text-left ${theme.headerText} ${theme.hoverBg}`}
                   >
                     <MessageSquare
                       className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400"
                       aria-hidden="true"
                     />
-                    <span className="line-clamp-2">{userMessage.text}</span>
+                    <span className="line-clamp-2 cursor-default">
+                      {userMessage.text}
+                    </span>
                   </div>
                 </li>
               ))}
             </ul>
           )}
         </nav>
-        <div
-          className={`border-t ${theme.panelBorder} px-2 py-2 md:px-3 md:py-3`}
-        >
-          {chatMessages.length > 0 && (
+        {chatMessages.length > 0 && (
+          <div
+            className={`border-t ${theme.panelBorder} px-2 py-2 md:px-3 md:py-3`}
+          >
             <button
               type="button"
               onClick={clearChatHistory}
@@ -144,8 +146,8 @@ export default function ChatPage() {
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               <span>Clear</span>
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </aside>
 
       <div id="chat-area" className="flex flex-1 flex-col overflow-hidden">
@@ -255,13 +257,13 @@ export default function ChatPage() {
                     </div>
                   )}
                   <div
-                    className={`max-w-[85%] md:max-w-[80%] min-w-44 rounded-2xl px-3 py-2 md:px-4 md:py-3 ${
+                    className={`max-w-[85%] md:max-w-[80%] min-w-48 rounded-2xl px-3 py-2 md:px-4 md:py-3 ${
                       message.role === "user"
                         ? theme.userBubble
                         : theme.assistantBubble
                     }`}
                   >
-                    <div className="whitespace-pre-wrap text-xs md:text-sm leading-relaxed">
+                    <div className="whitespace-pre-wrap text-xs md:text-sm leading-relaxed font-brawl">
                       <Markdown>{message.text}</Markdown>
                     </div>
                     <div className="flex items-center justify-between">
@@ -358,7 +360,7 @@ export default function ChatPage() {
                   onKeyDown={handleInputKeyDown}
                   placeholder="How can I help you today?"
                   rows={1}
-                  className={`flex-1 resize-none bg-transparent px-2 py-1.5 md:py-2 text-xs md:text-sm outline-none ${theme.inputText}`}
+                  className={`flex-1 resize-none bg-transparent px-2 py-2 text-xs md:text-sm outline-none ${theme.inputText}`}
                   style={{ maxHeight: "120px" }}
                 />
                 <button

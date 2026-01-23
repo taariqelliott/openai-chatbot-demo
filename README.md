@@ -1,6 +1,6 @@
 # OpenAI Chatbot Demo
 
-**A simple React chat app connects to OpenAI’s API, allowing users to send prompts and receive contextual responses.**
+**A simple React chat app connects to OpenAI's API, allowing users to send prompts and receive contextual responses.**
 
 ---
 
@@ -78,6 +78,34 @@ bun run dev
 
 ---
 
+## ⚠️ Security Note
+
+**This demo is for development/demonstration purposes only.**
+
+The current implementation exposes the API key in the frontend bundle, which is **not secure for production use**. In a production environment, you should:
+
+- **Use a backend proxy** to handle API calls server-side
+- Store API keys securely on the backend (using environment variables or secrets management)
+- Implement authentication and rate limiting
+- Never expose API keys in client-side code
+
+Example production architecture:
+
+```text
+User → React Frontend → Your Backend Server → OpenAI API
+                        (API key stored here)
+```
+
+**How it works:**
+
+1. User sends a message in the React app
+2. React app calls **your backend API** (e.g., `/api/chat`)
+3. **Your backend** uses the OpenAI API key (stored in server environment variables) to call OpenAI
+4. Your backend returns the response to the React app
+5. The API key **never** reaches the browser
+
+---
+
 ## How to Use
 
 Type your message in the input box and hit Enter or click send. Your chat history appears in the left sidebar. Click "Clear" to start a new conversation.
@@ -104,6 +132,8 @@ openai-chatbot-demo/
 
 - `VITE_OPENAI_API_KEY`: Your OpenAI API key (required)
 - `VITE_OPENAI_CHAT_COMPLETION_ENDPOINT`: OpenAI chat completions endpoint (required)
+
+**⚠️ Remember:** Never commit your `.env` file to version control. To keep it safe from being committed, add any files’ names to your `.gitignore` file.
 
 ---
 
