@@ -92,7 +92,7 @@ export default function ChatPage() {
           className={`flex h-14 items-center justify-between border-b ${theme.panelBorder} px-4`}
         >
           <h2
-            className={`text-sm font-medium font-geist ${theme.headerText} ${
+            className={`text-sm font-medium font-brawl ${theme.headerText} ${
               !isSidebarOpen
                 ? "opacity-0 transition-all duration-100 scale-0"
                 : "transition-all duration-300 opacity-100"
