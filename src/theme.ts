@@ -19,7 +19,7 @@ export const themes = {
     assistantTime: "text-zinc-500",
     userTime: "text-zinc-50",
     overlay: "bg-black",
-    modal: "border-[#2f78c4] bg-[#2f78c4] text-white shadow-lg shadow-black/30",
+    toast: "border-[#2f78c4] bg-[#2f78c4] text-white shadow-lg shadow-black/30",
   },
   light: {
     appBg: "bg-linear-to-br from-slate-50 via-slate-100 to-slate-200",
@@ -41,7 +41,7 @@ export const themes = {
     assistantTime: "text-slate-500",
     userTime: "text-slate-50",
     overlay: "bg-black",
-    modal:
+    toast:
       "border-[#000048] bg-[#000048] text-white shadow-lg shadow-slate-300",
   },
 };

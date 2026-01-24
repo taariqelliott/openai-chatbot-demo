@@ -21,8 +21,8 @@ import { themes } from "./theme";
 export default function ChatPage() {
   const [messageInput, setMessageInput] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(false);
-  const [isCopiedModalActive, setIsCopiedModalActive] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(true);
+  const [isCopiedToastActive, setIsCopiedToastActive] = useState(false);
 
   const { chatMessages, sendMessage, apiError, isLoading, clearChatHistory } =
     useOpenAIService();
@@ -123,12 +123,12 @@ export default function ChatPage() {
                   <div
                     onClick={() => {
                       navigator.clipboard.writeText(userMessage.text);
-                      setIsCopiedModalActive(true);
+                      setIsCopiedToastActive(true);
                       setTimeout(() => {
-                        setIsCopiedModalActive((prev) => !prev);
+                        setIsCopiedToastActive((prev) => !prev);
                       }, 1000);
                     }}
-                    className={`w-full cursor-copy active:opacity-95 active:scale-95  flex items-start gap-2 duration-75 rounded-lg px-3 py-2 text-sm transition-all text-left ${theme.headerText} ${theme.hoverBg}`}
+                    className={`w-full cursor-pointer active:opacity-95 active:scale-95  flex items-start gap-2 duration-75 rounded-lg px-3 py-2 text-sm transition-all text-left ${theme.headerText} ${theme.hoverBg}`}
                   >
                     <MessageSquare
                       className="mt-0.5 h-4 w-4 shrink-0 text-[#2f78c4]"
@@ -310,9 +310,9 @@ export default function ChatPage() {
                         }`}
                         onClick={() => {
                           navigator.clipboard.writeText(message.text);
-                          setIsCopiedModalActive(true);
+                          setIsCopiedToastActive(true);
                           setTimeout(() => {
-                            setIsCopiedModalActive((prev) => !prev);
+                            setIsCopiedToastActive((prev) => !prev);
                           }, 1000);
                         }}
                       >
@@ -348,9 +348,9 @@ export default function ChatPage() {
           </div>
         )}
 
-        {isCopiedModalActive && (
+        {isCopiedToastActive && (
           <div
-            className={`fixed right-4 bottom-32 z-50 rounded-full border px-3 py-1.5 text-xs md:text-sm shadow-lg ${theme.modal}`}
+            className={`fixed right-4 bottom-32 z-50 rounded-full border px-3 py-1.5 text-xs md:text-sm shadow-lg ${theme.toast}`}
             role="status"
             aria-live="polite"
           >
